@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Deadstock Toss</title>
+  <link rel="stylesheet" href="/css/controller.css" />
+</head>
+<body>
+  <!-- 1. JOIN -->
+  <main id="screen-join" class="screen active">
+    <div class="pod">
+      <div class="bulb-badge">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>
+        </svg>
+      </div>
+
+      <form id="join-form" autocomplete="off">
+        <input id="player-name" type="text" placeholder="Nama" maxlength="18" required />
+        <button type="submit" class="btn-pill">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- 2. QUEUE -->
+  <main id="screen-queue" class="screen">
+    <div class="pod">
+      <div class="q-circle" id="q-pos">1</div>
+      <div class="q-sub" id="q-current"></div>
+    </div>
+  </main>
+
+  <!-- 3. READY -->
+  <main id="screen-ready" class="screen">
+    <div class="pod">
+      <h2 id="ready-hello">Peserta</h2>
+      <button id="btn-start-round" class="btn-pill amber-btn">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      </button>
+    </div>
+  </main>
+
+  <!-- 4. QUIZ + FLICK PAD -->
+  <main id="screen-pad" class="screen pad-screen">
+    <div class="pad-hud">
+      <div id="pad-hit-dots" class="hit-dots"></div>
+
+      <div class="wind-mini">
+        <svg id="pad-wind-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <polyline points="14 6 20 12 14 18"></polyline>
+        </svg>
+        <div id="pad-wind-bars" class="wind-bars">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <svg id="pad-lock" class="lock-mini hidden" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+
+      <div id="pad-box-pips" class="box-pips"></div>
+    </div>
+
+    <section id="pad-quiz-card" class="pad-quiz-card">
+      <div class="pad-q-head">
+        <span id="pad-q-step" class="pad-q-step">1 / 3</span>
+        <p id="pad-q-text" class="pad-q-text">Pertanyaan</p>
+      </div>
+      <div class="pad-opts">
+        <div class="c-opt" data-opt="0">
+          <span class="c-badge badge-a">A</span>
+          <span id="c-opt-0" class="c-opt-text">Opsi A</span>
+        </div>
+        <div class="c-opt" data-opt="1">
+          <span class="c-badge badge-b">B</span>
+          <span id="c-opt-1" class="c-opt-text">Opsi B</span>
+        </div>
+        <div class="c-opt" data-opt="2">
+          <span class="c-badge badge-c">C</span>
+          <span id="c-opt-2" class="c-opt-text">Opsi C</span>
+        </div>
+      </div>
+    </section>
+
+    <div id="toss-pad" class="toss-pad">
+      <div class="bin-lane-guides">
+        <span class="lane-chip badge-a">A</span>
+        <span class="lane-chip badge-b">B</span>
+        <span class="lane-chip badge-c">C</span>
+      </div>
+
+      <div class="aim-dial">
+        <div id="aim-needle" class="aim-needle">
+          <svg viewBox="0 0 24 64" width="30" height="76" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="58" x2="12" y2="8"></line>
+            <polyline points="4 18 12 8 20 18"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <div class="parcel-token">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+      </div>
+    </div>
+  </main>
+
+  <!-- 5. RESULT -->
+  <main id="screen-result" class="screen">
+    <div class="pod">
+      <div id="ctrl-bulb" class="bulb-badge">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>
+        </svg>
+      </div>
+
+      <div id="ctrl-res-dots" class="res-dots"></div>
+
+      <div id="voucher-box" class="voucher-box hidden">
+        <div class="v-code" id="v-code">LAMP-0000</div>
+      </div>
+
+      <button id="btn-play-again" class="circle-replay">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+      </button>
+    </div>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    let myName = localStorage.getItem('dt_player_name') || '';
+    let canThrow = true;
+    let currentAngle = 0;
+    let lockedWinnerVoucher = false;
+    let lastRenderedQIndex = -1;
+
+    const screens = {
+      join: document.getElementById('screen-join'),
+      queue: document.getElementById('screen-queue'),
+      ready: document.getElementById('screen-ready'),
+      pad: document.getElementById('screen-pad'),
+      result: document.getElementById('screen-result')
+    };
+
+    const nameInput = document.getElementById('player-name');
+    if (myName) nameInput.value = myName;
+
+    function showScreen(key) {
+      Object.entries(screens).forEach(([k, el]) => el.classList.toggle('active', k === key));
+    }
+
+    function vibrate(pattern) {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(pattern); } catch (_) {}
+      }
+    }
+
+    document.getElementById('join-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      myName = nameInput.value.trim() || 'Peserta';
+      localStorage.setItem('dt_player_name', myName);
+      lockedWinnerVoucher = false;
+      vibrate(25);
+      socket.emit('player:join', { name: myName });
+    });
+
+    document.getElementById('btn-start-round').addEventListener('click', () => {
+      vibrate([35, 25, 50]);
+      socket.emit('controller:start');
+      showScreen('pad');
+    });
+
+    document.getElementById('btn-play-again').addEventListener('click', () => {
+      lockedWinnerVoucher = false;
+      vibrate(25);
+      socket.emit('player:join', { name: myName || 'Peserta' });
+    });
+
+    socket.on('queue:position', (data) => {
+      if (lockedWinnerVoucher) return;
+      document.getElementById('q-pos').textContent = `#${data.position}`;
+      document.getElementById('q-current').textContent = data.currentPlayerName || '';
+      showScreen('queue');
+    });
+
+    socket.on('player:promoted', (data) => {
+      if (lockedWinnerVoucher) return;
+      vibrate([100, 50, 140]);
+      document.getElementById('ready-hello').textContent = data.name;
+      showScreen('ready');
+    });
+
+    const hitDotsEl = document.getElementById('pad-hit-dots');
+    const windArrowEl = document.getElementById('pad-wind-arrow');
+    const windBarsEl = document.getElementById('pad-wind-bars');
+    const lockEl = document.getElementById('pad-lock');
+    const boxPipsEl = document.getElementById('pad-box-pips');
+    const padQStep = document.getElementById('pad-q-step');
+    const padQText = document.getElementById('pad-q-text');
+    const optRows = Array.from(document.querySelectorAll('.c-opt'));
+    const optTexts = [
+      document.getElementById('c-opt-0'),
+      document.getElementById('c-opt-1'),
+      document.getElementById('c-opt-2')
+    ];
+    const aimNeedle = document.getElementById('aim-needle');
+    const tossPad = document.getElementById('toss-pad');
+
+    function setVisualAngle(deg) {
+      currentAngle = Math.max(-48, Math.min(48, deg));
+      aimNeedle.style.transform = `rotate(${currentAngle}deg)`;
+    }
+
+    function applyTurnInfo(info = {}) {
+      if (info.correctCount !== undefined && info.targetCorrect !== undefined) {
+        hitDotsEl.innerHTML = '';
+        for (let i = 0; i < info.targetCorrect; i++) {
+          const d = document.createElement('span');
+          d.className = `hit-dot ${i < info.correctCount ? 'filled' : ''}`;
+          hitDotsEl.appendChild(d);
+        }
+      }
+
+      if (info.wind !== undefined) {
+        windArrowEl.style.transform = info.wind < 0 ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+
+      if (info.windLevel !== undefined) {
+        windBarsEl.querySelectorAll('span').forEach((b, i) => {
+          b.className = i < info.windLevel ? (info.windLevel >= 4 ? 'on strong' : 'on') : '';
+        });
+      }
+
+      if (info.windLocked !== undefined) {
+        lockEl.classList.toggle('hidden', !info.windLocked);
+      }
+
+      if (info.chancesLeft !== undefined && info.chancesPerQuestion !== undefined) {
+        boxPipsEl.innerHTML = '';
+        for (let i = 0; i < info.chancesPerQuestion; i++) {
+          const p = document.createElement('span');
+          p.className = `box-pip ${i >= info.chancesLeft ? 'used' : ''}`;
+          boxPipsEl.appendChild(p);
+        }
+      }
+
+      if (info.qIndex !== undefined && info.totalQuestions !== undefined) {
+        padQStep.textContent = `${info.qIndex + 1} / ${info.totalQuestions}`;
+        if (info.qIndex !== lastRenderedQIndex || info.type === 'next_question') {
+          lastRenderedQIndex = info.qIndex;
+          optRows.forEach((r) => r.classList.remove('flash-correct', 'flash-wrong'));
+        }
+      }
+
+      if (info.question !== undefined) {
+        padQText.textContent = info.question;
+      }
+
+      if (Array.isArray(info.options)) {
+        optTexts.forEach((el, idx) => {
+          el.textContent = info.options[idx] || `Opsi ${['A', 'B', 'C'][idx]}`;
+        });
+      }
+
+      if (info.canThrow !== undefined) {
+        canThrow = Boolean(info.canThrow);
+        tossPad.classList.toggle('waiting', !canThrow);
+      }
+    }
+
+    socket.on('game:started', (data = {}) => {
+      lockedWinnerVoucher = false;
+      lastRenderedQIndex = -1;
+      canThrow = true;
+      optRows.forEach((r) => r.classList.remove('flash-correct', 'flash-wrong'));
+      setVisualAngle(0);
+      applyTurnInfo({ ...data, canThrow: true });
+      showScreen('pad');
+    });
+
+    socket.on('game:feedback', (fb = {}) => {
+      applyTurnInfo(fb);
+
+      if (fb.type === 'correct') {
+        if (fb.chosenIndex !== undefined && optRows[fb.chosenIndex]) {
+          optRows[fb.chosenIndex].classList.add('flash-correct');
+        }
+        vibrate([45, 30, 90]);
+        setVisualAngle(0);
+      } else if (fb.type === 'wrong_bin') {
+        if (fb.chosenIndex !== undefined && optRows[fb.chosenIndex]) {
+          optRows[fb.chosenIndex].classList.add('flash-wrong');
+        }
+        vibrate([90, 45, 90]);
+        setVisualAngle(0);
+      } else if (fb.type === 'next_question') {
+        optRows.forEach((r) => r.classList.remove('flash-correct', 'flash-wrong'));
+        setVisualAngle(0);
+      } else if (fb.type === 'rim_out') {
+        vibrate([70, 35, 70]);
+      } else if (fb.type === 'miss') {
+        vibrate(55);
+      } else if (fb.type === 'out_of_chances') {
+        vibrate([80, 40, 80]);
+        setVisualAngle(0);
+      }
+    });
+
+    socket.on('game:result', (res = {}) => {
+      const voucherBox = document.getElementById('voucher-box');
+      const ctrlBulb = document.getElementById('ctrl-bulb');
+      const dotsWrap = document.getElementById('ctrl-res-dots');
+
+      ctrlBulb.classList.toggle('won', Boolean(res.won));
+      dotsWrap.innerHTML = '';
+      const tC = Math.max(1, res.targetCorrect || 2);
+      const cCount = res.correctCount || 0;
+      for (let i = 0; i < tC; i++) {
+        const s = document.createElement('span');
+        s.className = i < cCount ? 'on' : '';
+        dotsWrap.appendChild(s);
+      }
+
+      if (res.won) {
+        lockedWinnerVoucher = true;
+        vibrate([140, 60, 140, 60, 260]);
+        voucherBox.classList.remove('hidden');
+        document.getElementById('v-code').textContent = res.ticketCode || 'LAMP-WIN';
+      } else {
+        vibrate([90, 50, 90]);
+        voucherBox.classList.add('hidden');
+      }
+      showScreen('result');
+    });
+
+    socket.on('player:kicked', () => {
+      if (lockedWinnerVoucher) return;
+      showScreen('join');
+    });
+
+    let touchStart = null;
+    let lastAimEmit = 0;
+
+    function computeAngleFromDelta(dx, dyUp) {
+      if (dyUp > 12) {
+        return (Math.atan2(dx, Math.max(52, dyUp)) * 180) / Math.PI;
+      }
+      return dx * 0.28;
+    }
+
+    tossPad.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      if (!canThrow) return;
+      const t = e.changedTouches[0];
+      touchStart = { x: t.clientX, y: t.clientY };
+    }, { passive: false });
+
+    tossPad.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (!touchStart || !canThrow) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchStart.x;
+      const dyUp = touchStart.y - t.clientY;
+      setVisualAngle(computeAngleFromDelta(dx, dyUp));
+
+      const now = performance.now();
+      if (now - lastAimEmit > 28) {
+        lastAimEmit = now;
+        socket.emit('controller:aim', { angle: currentAngle });
+      }
+    }, { passive: false });
+
+    tossPad.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      if (!touchStart || !canThrow) {
+        touchStart = null;
+        return;
+      }
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchStart.x;
+      const dyUp = touchStart.y - t.clientY;
+      touchStart = null;
+
+      if (dyUp >= 28) {
+        setVisualAngle(computeAngleFromDelta(dx, dyUp));
+        vibrate(25);
+        canThrow = false;
+        tossPad.classList.add('waiting');
+        socket.emit('controller:throw', { angle: currentAngle });
+      }
+    }, { passive: false });
+  </script>
+</body>
+</html>
